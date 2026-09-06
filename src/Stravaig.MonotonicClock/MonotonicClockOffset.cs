@@ -16,4 +16,9 @@ public static class MonotonicClockOffset
     /// Gets the current UTC date and time.
     /// </summary>
     public static DateTimeOffset UtcNow => MonotonicTimeProvider.Instance.GetUtcNow();
+
+    /// <summary>
+    /// Gets the number of ticks that represent the current UTC date and time.
+    /// </summary>
+    public static long UtcTicks => MonotonicTimeProvider.Instance.GetUtcTicksNow();
 }

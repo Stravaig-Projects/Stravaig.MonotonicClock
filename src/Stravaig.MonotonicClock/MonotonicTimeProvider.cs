@@ -149,43 +149,59 @@ public sealed class MonotonicTimeProvider : TimeProvider
     /// </summary>
     /// <returns>
     /// The underlying time provider's current UTC time, or the previously returned value
-    /// advanced by <see cref="ResolutionTicks"/>, whichever is the later.
+    /// advanced by <see cref="ResolutionTicks"/>, whichever is later.
     /// </returns>
     /// <remarks>The guarantee is that the returned value will not move backward does not hold when the time rolls over
     /// after DateTimeOffset.MaxValue (which is 31st December 9999 at 23:59:59).</remarks>
     public override DateTimeOffset GetUtcNow()
     {
-      long nowTicks = _innerTimeProvider.GetUtcNow().UtcTicks;
+        var ticks = GetUtcTicksNow();
+        return new DateTimeOffset(ticks, TimeSpan.Zero);
+    }
 
-      // Snapshot the last issued value. Interlocked.Read gives an atomic read of
-      // the 64-bit field even on a 32-bit runtime (netstandard2.0 target).
-      long lastTicks = Interlocked.Read(ref _lastUtcTicks);
-      long ticks;
-      while (true)
-      {
-          // Saturate rather than overflow. Only reachable at the very end of the
-          // representable range, where there is nowhere left to move forward to.
-          long earliestPermittedTicks = lastTicks <= _maxTicks - _resolutionTicks
-              ? lastTicks + _resolutionTicks
-              : _maxTicks;
-          ticks = Math.Max(earliestPermittedTicks, nowTicks);
+    /// <summary>
+    /// Gets the current UTC date/time expressed as ticks, guaranteed to be later than every value
+    /// previously returned by this instance.
+    /// </summary>
+    /// <returns>
+    /// The underlying time provider's current UTC time, or the previously returned value
+    /// advanced by <see cref="ResolutionTicks"/>, whichever is later.
+    /// </returns>
+    /// <remarks>The guarantee is that the returned value will not move backward does not hold when the time rolls over
+    /// after DateTimeOffset.MaxValue (which is 31st December 9999 at 23:59:59).</remarks>
+    public long GetUtcTicksNow()
+    {
+        long nowTicks = _innerTimeProvider.GetUtcNow().UtcTicks;
 
-          // Publish our value only if no other thread has advanced the clock
-          // since we snapshotted it. CompareExchange returns the field's previous
-          // value; if it still matches our snapshot, our write went in.
-          long observed = Interlocked.CompareExchange(ref _lastUtcTicks, ticks, lastTicks);
-          if (observed == lastTicks)
-          {
-              break;
-          }
+        // Snapshot the last issued value. Interlocked.Read gives an atomic read of
+        // the 64-bit field even on a 32-bit runtime (netstandard2.0 target).
+        long lastTicks = Interlocked.Read(ref _lastUtcTicks);
+        long ticks;
+        while (true)
+        {
+            // Saturate rather than overflow. Only reachable at the very end of the
+            // representable range, where there is nowhere left to move forward to.
+            long earliestPermittedTicks = lastTicks <= _maxTicks - _resolutionTicks
+                ? lastTicks + _resolutionTicks
+                : _maxTicks;
+            ticks = Math.Max(earliestPermittedTicks, nowTicks);
 
-          // Another thread won the race. Retry with the value it stored, which
-          // forces us to recompute a strictly greater result.
-          lastTicks = observed;
-      }
+            // Publish our value only if no other thread has advanced the clock
+            // since we snapshotted it. CompareExchange returns the field's previous
+            // value; if it still matches our snapshot, our write went in.
+            long observed = Interlocked.CompareExchange(ref _lastUtcTicks, ticks, lastTicks);
+            if (observed == lastTicks)
+            {
+                break;
+            }
 
-      return new DateTimeOffset(ticks, TimeSpan.Zero);
-  }
+            // Another thread won the race. Retry with the value it stored, which
+            // forces us to recompute a strictly greater result.
+            lastTicks = observed;
+        }
+
+        return ticks;
+    }
 
     /// <inheritdoc/>
     public override long GetTimestamp() => _innerTimeProvider.GetTimestamp();

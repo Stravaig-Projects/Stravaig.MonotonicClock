@@ -18,4 +18,9 @@ public static class MonotonicClock
     /// <see cref="DateTimeKind.Utc"/>.
     /// </summary>
     public static DateTime UtcNow => MonotonicClockOffset.UtcNow.UtcDateTime;
+
+    /// <summary>
+    /// Gets the number of ticks that represent the current UTC date and time.
+    /// </summary>
+    public static long UtcTicks => MonotonicTimeProvider.Instance.GetUtcTicksNow();
 }
