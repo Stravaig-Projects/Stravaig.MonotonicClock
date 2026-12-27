@@ -120,13 +120,13 @@ jobs:
           fetch-depth: 1
 
       - name: Download Packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: packages
           path: ./packages
 
       - name: Download Release Information
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-information
           path: ./release-information
@@ -174,7 +174,7 @@ jobs:
           fetch-depth: 1
 
       - name: Download Packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: packages
           path: ./packages
@@ -184,7 +184,7 @@ jobs:
         run: Get-Content ./packages/version-info.env | Out-File -FilePath $env:GITHUB_ENV -Encoding UTF8 -Append
 
       - name: Download Release Information
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-information
           path: ./release-information
