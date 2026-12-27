@@ -25,9 +25,7 @@ Release notes at: $(StravaigReleaseNotes)
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.11" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
-    </ItemGroup>
+    <!-- .NET 11 and later include Microsoft.Extensions.DependencyInjection.Abstractions in the shared framework, so no package reference is needed. -->
 
     <ItemGroup>
       <ProjectReference Include="..\Stravaig.MonotonicClock\Stravaig.MonotonicClock.csproj" />
