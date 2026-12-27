@@ -6,6 +6,15 @@ updates:
       interval: "daily"
       time: "14:30"
       timezone: "Europe/London"
+    ignore:
+      # These follow the major version of the .NET target framework they are referenced for,
+      # so move to a new major version by hand when changing the target frameworks.
+      - dependency-name: "Microsoft.Bcl.TimeProvider"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.DependencyInjection"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.DependencyInjection.Abstractions"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
