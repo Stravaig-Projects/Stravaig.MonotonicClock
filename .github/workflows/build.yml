@@ -224,7 +224,7 @@ jobs:
         run: ./Reset-WipReleaseNotes.ps1
 
       - name: Commit post release updates
-        uses: EndBug/add-and-commit@v9
+        uses: EndBug/add-and-commit@v11
         with:
           add: ./contributors.md ./release-notes/** ./version.txt
           author_name: StravaigBot
