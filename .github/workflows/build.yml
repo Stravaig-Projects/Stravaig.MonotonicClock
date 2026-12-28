@@ -114,6 +114,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     environment: preview-release
+    permissions:
+      contents: write # Create the GitHub release
+      id-token: write # Request the OIDC token for NuGet Trusted Publishing
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -136,13 +139,21 @@ jobs:
         shell: pwsh
         run: Get-Content ./packages/version-info.env | Out-File -FilePath $env:GITHUB_ENV -Encoding UTF8 -Append
 
+      - name: Log in to NuGet (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push preview packages to NuGet
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           Get-ChildItem ./packages/preview/*.nupkg | ForEach-Object {
             $name = $_.FullName;
             Write-Output "Pushing $name";
-            dotnet nuget push "$name" --api-key ${{ secrets.STRAVAIG_NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+            dotnet nuget push "$name" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
           }
 
       - name: Create Preview Release
@@ -168,6 +179,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     environment: stable-release
+    permissions:
+      contents: write # Create the GitHub release, and push the post-release commit
+      id-token: write # Request the OIDC token for NuGet Trusted Publishing
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -190,13 +204,21 @@ jobs:
           name: release-information
           path: ./release-information
 
+      - name: Log in to NuGet (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push package to NuGet
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           Get-ChildItem ./packages/stable/*.nupkg | ForEach-Object {
             $name = $_.FullName;
             Write-Output "Pushing $name";
-            dotnet nuget push "$name" --api-key ${{ secrets.STRAVAIG_NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+            dotnet nuget push "$name" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
           }
 
       - name: Create Release
