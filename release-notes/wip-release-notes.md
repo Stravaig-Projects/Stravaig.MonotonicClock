@@ -4,7 +4,21 @@
 
 Date: ???
 
+### Bugs
+
 ### Features
 
-- Initial release
-- Support .NET 8.0, 9.0, 10.0 and 11.0 (#1)
+### Miscellaneous
+
+### Dependent Packages
+
+- .NET 5.0
+  - No changes
+- .NET Core 3.1
+  - No changes
+- General
+  - No changes
+
+---
+
+
