@@ -12,10 +12,10 @@ Date: ???
 
 ### Dependent Packages
 
-- .NET 5.0
-  - No changes
-- .NET Core 3.1
-  - No changes
+- .NET 10.0
+  - Bump Microsoft.Extensions.DependencyInjection.Abstractions from 10.0.11 to 10.0.16
+- .NET 9.0
+  - Bump Microsoft.Extensions.DependencyInjection.Abstractions from 9.0.19 to 9.0.23
 - General
   - No changes
 
